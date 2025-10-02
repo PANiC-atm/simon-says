@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Simon Says Game</title>
+  <style>
+    body {
+      background: #111;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin-top: 50px;
+    }
+    h1 {
+      font-size: 3rem;
+    }
+    #message {
+      font-size: 2rem;
+      margin: 30px 0;
+    }
+    #scoreboard {
+      font-size: 1.5rem;
+      margin: 20px 0;
+    }
+    #gameover {
+      font-size: 4rem;
+      color: red;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <h1>Simon Says</h1>
+  <div id="message">Press Start to Play</div>
+  <div id="scoreboard">
+    Score: <span id="score">0</span> | High Score: <span id="highscore">0</span>
+  </div>
+  <button onclick="startGame()">Start</button>
+  <div id="gameover">GAME OVER!</div>
+
+  <script>
+    let score = 0;
+    let highScore = localStorage.getItem("simonHighScore") || 0;
+    document.getElementById("highscore").textContent = highScore;
+
+    let currentKey = null;
+    let mustPress = false;
+    let gameActive = false;
+    let timeoutId = null;
+
+    function randomKey() {
+      const keys = "ASDFGHJKLQWERTYUIOPZXCVBNM";
+      return keys[Math.floor(Math.random() * keys.length)];
+    }
+
+    function nextRound() {
+      clearTimeout(timeoutId);
+      document.getElementById("gameover").style.display = "none";
+      currentKey = randomKey();
+
+      const type = Math.floor(Math.random() * 3); 
+      // 0 = Simon says, 1 = Just "Press", 2 = Alvin says
+
+      let message = "";
+      if (type === 0) {
+        message = `Simon says: Press ${currentKey}`;
+        mustPress = true;
+      } else if (type === 1) {
+        message = `Press ${currentKey}`;
+        mustPress = false;
+      } else {
+        message = `Alvin says: Press ${currentKey}`;
+        mustPress = false;
+      }
+
+      document.getElementById("message").textContent = message;
+
+      timeoutId = setTimeout(() => {
+        if (mustPress) {
+          endGame(); // failed to press when Simon said
+        } else {
+          score++;
+          updateScore();
+          nextRound();
+        }
+      }, 1000);
+    }
+
+    function updateScore() {
+      document.getElementById("score").textContent = score;
+      if (score > highScore) {
+        highScore = score;
+        localStorage.setItem("simonHighScore", highScore);
+        document.getElementById("highscore").textContent = highScore;
+      }
+    }
+
+    function endGame() {
+      gameActive = false;
+      clearTimeout(timeoutId);
+      document.getElementById("gameover").style.display = "block";
+      document.getElementById("message").textContent = "Press Start to Play Again";
+    }
+
+    function startGame() {
+      score = 0;
+      updateScore();
+      gameActive = true;
+      nextRound();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (!gameActive) return;
+      if (mustPress && e.key.toUpperCase() === currentKey) {
+        score++;
+        updateScore();
+        nextRound();
+      } else if (mustPress && e.key.toUpperCase() !== currentKey) {
+        endGame(); // pressed wrong key
+      } else if (!mustPress) {
+        endGame(); // pressed when not supposed to
+      }
+    });
+  </script>
+</body>
+</html>
