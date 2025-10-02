@@ -58,14 +58,13 @@
       document.getElementById("gameover").style.display = "none";
       currentKey = randomKey();
 
-      const type = Math.floor(Math.random() * 3); 
-      // 0 = Simon says, 1 = Just "Press", 2 = Alvin says
-
+      // Weighted chance (6/8 Simon, 1/8 nothing, 1/8 Alvin)
+      const roll = Math.floor(Math.random() * 8); 
       let message = "";
-      if (type === 0) {
+      if (roll < 6) {
         message = `Simon says: Press ${currentKey}`;
         mustPress = true;
-      } else if (type === 1) {
+      } else if (roll === 6) {
         message = `Press ${currentKey}`;
         mustPress = false;
       } else {
@@ -83,7 +82,7 @@
           updateScore();
           nextRound();
         }
-      }, 1000);
+      }, 3000); // 3 seconds instead of 1
     }
 
     function updateScore() {
